@@ -10,7 +10,27 @@ return {
 		-- Some mappings to ease dap Use
 		-- See `:help dap-mappings` for usage
 		vim.keymap.set("n", "<F5>", function()
-			dap.continue()
+			local session = dap.session()
+			if session then
+				dap.continue()
+				return
+			end
+
+			-- Controlla se siamo in un contesto C# (file .cs o .csproj)
+			local buf_ft = vim.api.nvim_buf_get_option(0, "ft")
+			local is_csharp_file = buf_ft == "csharp" or buf_ft == "csproj"
+
+			-- Se non è un file C#, controlla se la workspace contiene progetti C#
+			if not is_csharp_file then
+				local csproj_files = vim.fn.glob("**/*.csproj", true, true)
+				if #csproj_files == 0 then
+					dap.continue()
+					return
+				end
+			end
+
+			-- Siamo in un contesto C# (o workspace contiene .csproj): usa il selector
+			require("seididieci.dap-csharp").launch()
 		end)
 		vim.keymap.set("n", "<F3>", function()
 			dap.restart()
