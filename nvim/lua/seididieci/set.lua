@@ -33,4 +33,4 @@ vim.opt.colorcolumn = "80"
 
 vim.opt.mouse = ""
 
-vim.diagnostic.config({ jump = { float = true }})
+vim.diagnostic.open_float({ focus = false })
